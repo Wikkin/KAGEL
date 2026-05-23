@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>تمارين كيجل</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, sans-serif; background: #f5f5f0; min-height: 100vh; display: flex; justify-content: center; padding: 2rem 1rem; }
+
+.container { max-width: 480px; width: 100%; }
+
+.header { text-align: center; margin-bottom: 1.5rem; }
+.header h1 { font-size: 22px; font-weight: 500; color: #1a1a1a; }
+.header p { font-size: 13px; color: #888; margin-top: 4px; }
+
+.plan-select { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 1.5rem; }
+.plan-btn {
+  padding: 10px 6px;
+  border-radius: 8px;
+  border: 0.5px solid #ccc;
+  background: #fff;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s;
+}
+.plan-btn:hover { background: #f5f5f0; }
+.plan-btn.active { border: 2px solid #1D9E75; background: #E1F5EE; }
+.plan-btn .plan-name { font-size: 13px; font-weight: 500; color: #1a1a1a; }
+.plan-btn .plan-desc { font-size: 11px; color: #888; margin-top: 2px; }
+.plan-btn.active .plan-name { color: #0F6E56; }
+
+.timer-card {
+  background: #fff;
+  border: 0.5px solid #e0e0e0;
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+  text-align: center;
+}
+
+.phase-badge {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 14px;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  letter-spacing: 0.5px;
+}
+.phase-squeeze { background: #E1F5EE; color: #0F6E56; }
+.phase-release { background: #E6F1FB; color: #185FA5; }
+.phase-rest    { background: #F1EFE8; color: #5F5E5A; }
+.phase-ready   { background: #F1EFE8; color: #5F5E5A; }
+.phase-done    { background: #EAF3DE; color: #3B6D11; }
+
+.big-timer {
+  font-size: 72px;
+  font-weight: 500;
+  color: #1a1a1a;
+  line-height: 1;
+  margin-bottom: 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.phase-label { font-size: 15px; color: #888; margin-bottom: 1.25rem; }
+
+.progress-ring-wrap { position: relative; display: inline-block; margin-bottom: 0.5rem; }
+svg.ring { transform: rotate(-90deg); }
+.ring-bg { fill: none; stroke: #e0e0e0; stroke-width: 6; }
+.ring-fg { fill: none; stroke-width: 6; stroke-linecap: round; transition: stroke-dashoffset 0.4s linear; }
+.ring-squeeze { stroke: #1D9E75; }
+.ring-release  { stroke: #378ADD; }
+.ring-rest     { stroke: #888780; }
+
+.rep-counter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+}
+.rep-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: #eee;
+  border: 0.5px solid #ccc;
+  transition: all 0.2s;
+}
+.rep-dot.done   { background: #1D9E75; border-color: #1D9E75; }
+.rep-dot.active { background: #5DCAA5; border-color: #1D9E75; transform: scale(1.3); }
+
+.controls { display: flex; gap: 10px; justify-content: center; }
+.btn-main {
+  display: flex; align-items: center; gap: 6px;
+  padding: 10px 28px;
+  border-radius: 8px;
+  border: 0.5px solid #ccc;
+  background: #fff;
+  font-size: 14px; font-weight: 500;
+  color: #1a1a1a;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-main:hover { background: #f5f5f0; }
+.btn-main:active { transform: scale(0.98); }
+.btn-start { background: #0F6E56; color: #9FE1CB; border-color: #0F6E56; }
+.btn-start:hover { background: #085041; }
+.btn-pause { background: #185FA5; color: #B5D4F4; border-color: #185FA5; }
+.btn-pause:hover { background: #0C447C; }
+
+.stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 1rem; }
+.stat-card { background: #f5f5f0; border-radius: 8px; padding: 0.75rem 1rem; text-align: center; }
+.stat-val { font-size: 20px; font-weight: 500; color: #1a1a1a; }
+.stat-lbl { font-size: 12px; color: #888; margin-top: 2px; }
+
+.session-log {
+  background: #fff;
+  border: 0.5px solid #e0e0e0;
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+}
+.log-title { font-size: 13px; font-weight: 500; color: #888; margin-bottom: 0.75rem; }
+.log-empty { font-size: 13px; color: #aaa; text-align: center; padding: 1rem 0; }
+.log-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 6px 0;
+  border-bottom: 0.5px solid #eee;
+  font-size: 13px;
+}
+.log-item:last-child { border-bottom: none; }
+.log-plan { color: #1a1a1a; font-weight: 500; }
+.log-date { color: #888; }
+.log-reps { color: #0F6E56; font-weight: 500; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1><i class="ti ti-bolt" style="font-size:20px;vertical-align:-2px;margin-left:4px"></i> تمارين كيجل</h1>
+    <p>اختر الخطة وابدأ التمرين</p>
+  </div>
+
+  <div class="plan-select" id="planSelect">
+    <button class="plan-btn active" data-plan="beginner" onclick="selectPlan(this)">
+      <div class="plan-name">مبتدئ</div>
+      <div class="plan-desc">5 تكرارات · 5 ثوانٍ</div>
+    </button>
+    <button class="plan-btn" data-plan="intermediate" onclick="selectPlan(this)">
+      <div class="plan-name">متوسط</div>
+      <div class="plan-desc">8 تكرارات · 7 ثوانٍ</div>
+    </button>
+    <button class="plan-btn" data-plan="advanced" onclick="selectPlan(this)">
+      <div class="plan-name">متقدم</div>
+      <div class="plan-desc">12 تكرار · 10 ثوانٍ</div>
+    </button>
+  </div>
+
+  <div class="timer-card">
+    <div class="phase-badge phase-ready" id="phaseBadge">جاهز</div>
+
+    <div class="progress-ring-wrap">
+      <svg class="ring" width="140" height="140" viewBox="0 0 140 140">
+        <circle class="ring-bg" cx="70" cy="70" r="60"/>
+        <circle class="ring-fg ring-squeeze" id="ringFg" cx="70" cy="70" r="60"
+          stroke-dasharray="377" stroke-dashoffset="377"/>
+      </svg>
+      <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;">
+        <div class="big-timer" id="bigTimer">5</div>
+      </div>
+    </div>
+
+    <div class="phase-label" id="phaseLabel">اضغط ابدأ للبدء</div>
+    <div class="rep-counter" id="repDots"></div>
+
+    <div class="controls">
+      <button class="btn-main btn-start" id="mainBtn" onclick="handleMain()">
+        <i class="ti ti-player-play"></i> ابدأ
+      </button>
+      <button class="btn-main" id="resetBtn" onclick="resetSession()" style="display:none">
+        <i class="ti ti-refresh"></i> إعادة
+      </button>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-val" id="todayReps">0</div>
+      <div class="stat-lbl">تكرارات اليوم</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="totalSessions">0</div>
+      <div class="stat-lbl">الجلسات الكلية</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="streakDays">0</div>
+      <div class="stat-lbl">أيام متتالية</div>
+    </div>
+  </div>
+
+  <div class="session-log">
+    <div class="log-title"><i class="ti ti-history" style="vertical-align:-2px;margin-left:4px"></i>سجل الجلسات</div>
+    <div id="logList"><div class="log-empty">لا توجد جلسات بعد</div></div>
+  </div>
+</div>
+
+<script>
+const PLANS = {
+  beginner:     { name: 'مبتدئ',  reps: 5,  squeeze: 5,  release: 3, rest: 10 },
+  intermediate: { name: 'متوسط', reps: 8,  squeeze: 7,  release: 4, rest: 12 },
+  advanced:     { name: 'متقدم', reps: 12, squeeze: 10, release: 5, rest: 15 }
+};
+
+let plan = PLANS.beginner;
+let state = 'idle';
+let phase = 'idle';
+let currentRep = 0;
+let timeLeft = 0;
+let phaseDuration = 0;
+let interval = null;
+let sessions = JSON.parse(localStorage.getItem('kegel_sessions') || '[]');
+
+const circumference = 2 * Math.PI * 60;
+
+function selectPlan(el) {
+  if (state !== 'idle') return;
+  document.querySelectorAll('.plan-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  plan = PLANS[el.dataset.plan];
+  renderDots();
+  setDisplay('idle');
+}
+
+function renderDots() {
+  const el = document.getElementById('repDots');
+  el.innerHTML = '';
+  for (let i = 0; i < plan.reps; i++) {
+    const d = document.createElement('div');
+    d.className = 'rep-dot' + (i < currentRep ? ' done' : i === currentRep && state === 'running' ? ' active' : '');
+    el.appendChild(d);
+  }
+}
+
+function setRing(fraction, type) {
+  const fg = document.getElementById('ringFg');
+  fg.className = 'ring-fg ring-' + type;
+  fg.style.strokeDashoffset = circumference * (1 - fraction);
+}
+
+function setDisplay(s) {
+  const badge = document.getElementById('phaseBadge');
+  const lbl = document.getElementById('phaseLabel');
+  const timer = document.getElementById('bigTimer');
+  const mainBtn = document.getElementById('mainBtn');
+  const resetBtn = document.getElementById('resetBtn');
+
+  if (s === 'idle') {
+    badge.className = 'phase-badge phase-ready'; badge.textContent = 'جاهز';
+    lbl.textContent = 'اضغط ابدأ للبدء';
+    timer.textContent = plan.squeeze;
+    setRing(0, 'squeeze');
+    mainBtn.className = 'btn-main btn-start';
+    mainBtn.innerHTML = '<i class="ti ti-player-play"></i> ابدأ';
+    resetBtn.style.display = 'none';
+  } else if (s === 'squeeze') {
+    badge.className = 'phase-badge phase-squeeze'; badge.textContent = 'شد';
+    lbl.textContent = 'اشدد عضلات الحوض بقوة';
+  } else if (s === 'release') {
+    badge.className = 'phase-badge phase-release'; badge.textContent = 'إرخاء';
+    lbl.textContent = 'أرخِ العضلات ببطء';
+  } else if (s === 'rest') {
+    badge.className = 'phase-badge phase-rest'; badge.textContent = 'راحة';
+    lbl.textContent = 'استرح قبل التكرار التالي';
+  } else if (s === 'done') {
+    badge.className = 'phase-badge phase-done'; badge.textContent = 'أحسنت!';
+    lbl.textContent = 'أكملت التمرين بنجاح';
+    timer.textContent = '✓';
+    setRing(1, 'squeeze');
+    mainBtn.className = 'btn-main btn-start';
+    mainBtn.innerHTML = '<i class="ti ti-player-play"></i> مرة أخرى';
+    resetBtn.style.display = 'none';
+  } else if (s === 'paused') {
+    badge.className = 'phase-badge phase-ready'; badge.textContent = 'متوقف';
+    lbl.textContent = 'التمرين متوقف مؤقتاً';
+    mainBtn.className = 'btn-main btn-start';
+    mainBtn.innerHTML = '<i class="ti ti-player-play"></i> استمر';
+    resetBtn.style.display = 'inline-flex';
+  }
+}
+
+function handleMain() {
+  if (state === 'idle' || state === 'done') startSession();
+  else if (state === 'running') pauseSession();
+  else if (state === 'paused') resumeSession();
+}
+
+function startSession() {
+  currentRep = 0;
+  state = 'running';
+  const mainBtn = document.getElementById('mainBtn');
+  mainBtn.className = 'btn-main btn-pause';
+  mainBtn.innerHTML = '<i class="ti ti-player-pause"></i> إيقاف';
+  document.getElementById('resetBtn').style.display = 'inline-flex';
+  startPhase('squeeze');
+}
+
+function startPhase(p) {
+  phase = p;
+  phaseDuration = p === 'squeeze' ? plan.squeeze : p === 'release' ? plan.release : plan.rest;
+  timeLeft = phaseDuration;
+  setDisplay(p);
+  renderDots();
+  updateDisplay();
+  clearInterval(interval);
+  interval = setInterval(tick, 1000);
+}
+
+function updateDisplay() {
+  document.getElementById('bigTimer').textContent = timeLeft;
+  const ringType = phase === 'release' ? 'release' : phase === 'rest' ? 'rest' : 'squeeze';
+  setRing(1 - (timeLeft / phaseDuration), ringType);
+}
+
+function tick() {
+  timeLeft--;
+  if (timeLeft <= 0) {
+    timeLeft = 0;
+    updateDisplay();
+    clearInterval(interval);
+    nextPhase();
+    return;
+  }
+  updateDisplay();
+}
+
+function nextPhase() {
+  if (phase === 'squeeze') {
+    startPhase('release');
+  } else if (phase === 'release') {
+    currentRep++;
+    if (currentRep >= plan.reps) finishSession();
+    else startPhase('rest');
+  } else if (phase === 'rest') {
+    startPhase('squeeze');
+  }
+}
+
+function pauseSession() {
+  clearInterval(interval);
+  state = 'paused';
+  setDisplay('paused');
+}
+
+function resumeSession() {
+  state = 'running';
+  const mainBtn = document.getElementById('mainBtn');
+  mainBtn.className = 'btn-main btn-pause';
+  mainBtn.innerHTML = '<i class="ti ti-player-pause"></i> إيقاف';
+  clearInterval(interval);
+  interval = setInterval(tick, 1000);
+}
+
+function resetSession() {
+  clearInterval(interval);
+  state = 'idle';
+  currentRep = 0;
+  setDisplay('idle');
+  renderDots();
+  document.getElementById('resetBtn').style.display = 'none';
+}
+
+function finishSession() {
+  clearInterval(interval);
+  state = 'done';
+  currentRep = plan.reps;
+  renderDots();
+  setDisplay('done');
+
+  const now = new Date();
+  sessions.unshift({
+    plan: plan.name,
+    reps: plan.reps,
+    date: now.toLocaleDateString('ar-SA', { month: 'short', day: 'numeric' }),
+    ts: now.toDateString()
+  });
+  localStorage.setItem('kegel_sessions', JSON.stringify(sessions));
+  updateStats();
+  renderLog();
+}
+
+function updateStats() {
+  const todayStr = new Date().toDateString();
+  const todayReps = sessions.filter(s => s.ts === todayStr).reduce((a, s) => a + s.reps, 0);
+  document.getElementById('todayReps').textContent = todayReps;
+  document.getElementById('totalSessions').textContent = sessions.length;
+
+  const uniqueDays = [...new Set(sessions.map(s => s.ts))].sort().reverse();
+  let streak = 0;
+  const today = new Date(); today.setHours(0,0,0,0);
+  for (let i = 0; i < uniqueDays.length; i++) {
+    const d = new Date(uniqueDays[i]);
+    if (Math.round((today - d) / 86400000) === i) streak++;
+    else break;
+  }
+  document.getElementById('streakDays').textContent = streak;
+}
+
+function renderLog() {
+  const el = document.getElementById('logList');
+  if (sessions.length === 0) {
+    el.innerHTML = '<div class="log-empty">لا توجد جلسات بعد</div>';
+    return;
+  }
+  el.innerHTML = sessions.slice(0, 6).map(s =>
+    `<div class="log-item">
+      <span class="log-plan">${s.plan}</span>
+      <span class="log-date">${s.date}</span>
+      <span class="log-reps">${s.reps} تكرار</span>
+    </div>`
+  ).join('');
+}
+
+renderDots();
+updateStats();
+renderLog();
+</script>
+</body>
+</html>
